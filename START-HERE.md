@@ -167,21 +167,13 @@ External storage services stay off unless you start them as above.
 | Build fails on extensions or cron | Read the build log. To disable cron, set the last line of `utd/utd-additions.Dockerfile` back to `CMD ["/docker-entrypoint.sh"]` |
 | Persistent DB mode errors | Needs Docker Compose 2.24+. Check with `docker compose version` |
 | `update.sh` stops saying "merge the latest from staging" | RSVC is on a tag or branch. Run `git checkout staging` inside `redcap_cypress/redcap_rsvc`, then update again |
-| `update.sh` stops over local changes | See below |
+| `update.sh` stops over local changes | Run `git status` in the repo it names. If the change was an accidental edit to a Vanderbilt file, discard it with `git checkout -- <file>` and update again. Keep UTD changes in `utd/` only |
 | `./update.sh: Permission denied` during an update | `update.sh` restarted itself after upstream changed it. Just run `./utd-update.sh` again |
 | `git pull` complains about `copy-redcap-source-to-container.sh` | Only its file mode changed. Run `git checkout -- copy-redcap-source-to-container.sh`, then update again |
 | App container exits right after starting | Run `docker logs redcap_docker-app-1`. If it says cron cannot write `crond.pid`, the last line of `utd/utd-additions.Dockerfile` must use `sudo cron` |
 | "No valid REDCap zip found" | Run `./utd-run.sh` in your own Terminal and type your REDCap Community username and password when prompted |
 
-**Local edits to `docker-compose.yml`.** `redcap_docker/docker-compose.yml` has two local edits on top of upstream: `ABSOLUTE_APACHE_DOCUMENT_ROOT: /var/www/html`, and the full `redcap_source` mount (plus `external_modules`). Because they edit a tracked upstream file, `update.sh` can stop if upstream changes the same lines. A copy is in `utd/compose-local-edits.patch`. To recover:
-
-```bash
-cd redcap_docker
-git checkout docker-compose.yml
-cd ..
-./utd-update.sh
-cd redcap_docker && git apply ../utd/compose-local-edits.patch
-```
+**Keep Vanderbilt's files unmodified.** `redcap_docker/docker-compose.yml`, the Dockerfile, and `run.sh`/`update.sh` should match upstream. All UTD changes live in `utd/`, so updates merge cleanly.
 
 ---
 
