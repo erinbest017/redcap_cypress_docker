@@ -65,6 +65,28 @@ Do this once on a new computer.
 4. Review failures **manually**. A failed automated step is not always a REDCap defect.
 5. Save your evidence (Part 4).
 
+### Run the whole validation suite headless
+
+The core RSVC tests are in three tiers (folders `A`, `B` and `C`; roughly 360 feature files in total). To run all of them, from `redcap_cypress/`:
+
+```bash
+caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+```
+
+To run one tier at a time, replace `[ABC]` with `A`, `B` or `C`. For example, tier A only:
+
+```bash
+caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/A/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+```
+
+Notes:
+
+- **It takes a long time** (plan for hours; we have not timed a full run on 17). `caffeinate -i` keeps the Mac awake while it runs. Do not close the Terminal window.
+- `excludeSpecPattern` skips the files marked `REDUNDANT`, matching what the config normally does.
+- Reports and videos are saved per spec in `redcap_cypress/cypress/reports` and `cypress/videos`. Each run creates many files, so archive old ones first (Part 4).
+- Failed tests are retried once automatically (`runMode: 1`), so a test that fails then passes still shows as passing.
+- Review every failure manually, then merge the reports (Part 4).
+
 Useful addresses: REDCap http://localhost:8080, Mailhog (captured email) http://localhost:8025.
 
 ---

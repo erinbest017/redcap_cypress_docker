@@ -29,7 +29,12 @@ This repo is a UTD fork of Vanderbilt's `redcap_cypress_docker` with a UTD overl
    npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser chrome --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
    ```
    Replace `--spec` with any feature file or folder for other runs.
-5. Report results as text: pass/fail counts, failing spec names, and the first error for each failure. A failed step is not automatically a REDCap defect; flag changed test wording (see Upgrade, step 8) separately.
+5. **Full suite** (all core RSVC tests, tiers A, B and C; long-running, so confirm with the user first and archive old reports/videos before starting). From `redcap_cypress/`:
+   ```bash
+   caffeinate -i npx cypress run --browser chrome --spec "redcap_rsvc/Feature Tests/[ABC]/*/*.feature" --config excludeSpecPattern="**/*REDUNDANT*.feature" --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
+   ```
+   Use `A`, `B` or `C` in place of `[ABC]` to run one tier. `excludeSpecPattern` skips `REDUNDANT` files. Retries are on (`runMode: 1`). This has not been timed on 17.
+6. Report results as text: pass/fail counts, failing spec names, and the first error for each failure. A failed step is not automatically a REDCap defect; flag changed test wording (see Upgrade, step 8) separately.
 
 ## Upgrade to a new REDCap version (START-HERE.md Part 3)
 
