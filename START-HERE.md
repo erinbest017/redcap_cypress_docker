@@ -21,8 +21,13 @@ Do this once on a new computer.
    ```bash
    ssh -T git@github.com
    ```
-3. **Unzip** this folder to `~/Documents/redcap_cypress_docker`.
-4. **First start:**
+3. **Get this folder.** Clone the UTD repository (your GitHub account needs access to the `utdal` organization):
+   ```bash
+   cd ~/Documents
+   git clone -b utd-overlay git@github.com:utdal/redcap_cypress_docker.git
+   ```
+   (If someone sent you a zip instead, unzip it to `~/Documents/redcap_cypress_docker`.)
+4. **First start.** On a fresh clone, the script first clones the Vanderbilt test repositories, so GitHub SSH access must work:
    ```bash
    cd ~/Documents/redcap_cypress_docker
    ./utd-run.sh
@@ -54,7 +59,7 @@ Do this once on a new computer.
    **Prefer headless runs for evidence.** They print a plain-text pass/fail summary and save the report and video automatically. In a second Terminal:
    ```bash
    cd ~/Documents/redcap_cypress_docker/redcap_cypress
-   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser chrome
+   npx cypress run --spec "redcap_rsvc/Feature Tests/A/Configuration Check_1/A.1.1.0100. - Run Configuration Check.feature" --browser chrome --reporter mochawesome --reporter-options "reportDir=cypress/reports,overwrite=false,html=true,json=true"
    ```
    Replace the `--spec` path with any feature file or folder. A passing run ends with `All specs passed!`.
 4. Review failures **manually**. A failed automated step is not always a REDCap defect.
@@ -197,3 +202,33 @@ Not changed: Vanderbilt's base image, port 8080, entrypoint, module mounts, and 
 ## Sharing this folder
 
 Run `./utd-package.sh`. It writes a clean zip to your Desktop without REDCap source, `node_modules`, test output, `edocs`, or `tmp`. Add `--with-redcap` to include REDCap source (check REDCap licensing first).
+
+---
+
+## Part 7. Maintaining the fork (maintainer only)
+
+Our repository is https://github.com/utdal/redcap_cypress_docker (branch `utd-overlay`). It is a fork of Vanderbilt's [redcap_cypress_docker](https://github.com/vanderbilt-redcap/redcap_cypress_docker).
+
+**One-time remote setup** on the maintainer's machine:
+
+```bash
+git remote -v     # origin = utdal fork, upstream = Vanderbilt
+git remote add upstream https://github.com/vanderbilt-redcap/redcap_cypress_docker.git    # only if missing
+```
+
+**Pull in Vanderbilt's updates** (do this before each REDCap upgrade):
+
+```bash
+git fetch upstream
+git checkout utd-overlay
+git merge upstream/main
+git push origin utd-overlay
+```
+
+This matters because `update.sh` stops with "please merge main" if our branch is missing Vanderbilt's commits. Staff then only need `./utd-update.sh`.
+
+**Rules for changes:**
+
+- Keep UTD changes in `utd/` and the `utd-*.sh` wrappers. Do not edit Vanderbilt's files, so merges stay clean.
+- Never commit REDCap source, REDCap zip files, credentials, or validation evidence (reports, videos, screenshots). They are git-ignored; keep it that way.
+- Update `START-HERE.md` and `START-HERE.docx` together when behavior changes.
