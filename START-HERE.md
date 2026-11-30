@@ -177,6 +177,22 @@ External storage services stay off unless you start them as above.
 
 ---
 
+## Part 8. Running this with Claude Code (optional)
+
+The repo includes a `CLAUDE.md` file that Claude Code reads automatically. It contains the safety rules (production, credentials, which files not to edit, what needs approval) and the same procedures as this guide.
+
+1. Open Claude Code in `~/Documents/redcap_cypress_docker`.
+2. Give it a task, for example:
+   - "Run the baseline validation check and report the results."
+   - "Upgrade this environment to REDCap X.Y.Z following CLAUDE.md. Stop when you need my credentials."
+   - "Run the feature tests in `<folder>` headless and summarize failures."
+3. When Claude Code stops for the **REDCap Community credentials**, run `./utd-run.sh` yourself in Terminal and type them there. Never paste them into the chat.
+4. Review its report. Manual review and sign-off are still yours.
+
+Claude Code will ask before destructive steps (wiping the database, deleting REDCap source or evidence, pushing to GitHub).
+
+---
+
 ## Reference: what the UTD overlay changes
 
 All UTD changes are in **new files** in the `utd/` folder, so upstream updates do not conflict with them. `utd/utd-prepare.sh` copies them into `redcap_docker/` on every start.
